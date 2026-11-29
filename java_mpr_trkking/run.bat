@@ -1,7 +1,7 @@
 @echo off
 title TrekMate Web Application
-set "JAVA_HOME=C:\Program Files\Java\jdk-17.0.12_windows-x64_bin\jdk-17.0.12"
-set "PATH=C:\Program Files\Java\jdk-17.0.12_windows-x64_bin\jdk-17.0.12\bin;C:\Program Files\Apache\Maven\apache-maven-3.9.16\bin;%PATH%"
+set "JAVA_HOME=C:\Aryan\tools\jdk-17.0.20.1+1"
+set "PATH=C:\Aryan\tools\jdk-17.0.20.1+1\bin;C:\Aryan\tools\apache-maven-3.9.6\bin;%PATH%"
 
 echo ==============================================================
 echo              TrekMate - 2nd Year Mini Project
@@ -13,3 +13,4 @@ echo ==============================================================
 
 mvn spring-boot:run
 pause
+

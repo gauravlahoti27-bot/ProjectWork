@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% set nav_items = [
+  ("analyzer", "/analyzer", "Analyze", "scan-search"),
+  ("dashboard", "/dashboard", "Dashboard", "layout-dashboard"),
+  ("history", "/history", "History", "history"),
+  ("profile", "/profile", "Profile", "user"),
+  ("settings", "/settings", "Settings", "settings"),
+] %}
+{% block body %}
+<div class="shell">
+  <aside class="sidebar" aria-label="Main">
+    <a class="brand" href="/"><span class="brand-mark">{{ icon("leaf") }}</span>Smart Food Analyzer</a>
+    <nav class="nav">
+      {% for key, href, label, ic in nav_items %}
+      <a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(ic) }}{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn btn-secondary btn-sm" type="button" data-theme-toggle aria-label="Switch colour theme">
+        <span data-theme-icon>{{ icon("moon") }}</span><span data-theme-label>Dark mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <div>
+    <header class="mobile-bar">
+      <a class="brand" href="/"><span class="brand-mark">{{ icon("leaf") }}</span>Food Analyzer</a>
+      <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch colour theme">
+        <span data-theme-icon>{{ icon("moon") }}</span>
+      </button>
+    </header>
+    <main class="main" id="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<nav class="bottom-nav" aria-label="Main">
+  {% for key, href, label, ic in nav_items %}
+  <a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ icon(ic) }}{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endblock %}

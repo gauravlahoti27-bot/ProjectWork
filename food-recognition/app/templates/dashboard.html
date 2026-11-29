@@ -1,0 +1,71 @@
+{% extends "app_shell.html" %}
+{% from "_macros.html" import icon %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Totals and trends calculated from the meals you have saved.</p>
+  </div>
+  <a class="btn" href="/analyzer">{{ icon("plus") }}Analyze a meal</a>
+</div>
+
+<div id="dash-error" class="banner banner-danger" role="alert" hidden>{{ icon("triangle-alert") }}<div><strong>Could not load the dashboard</strong><p id="dash-error-text"></p></div></div>
+
+<div id="dash-empty" class="card empty" hidden>
+  {{ icon("utensils") }}
+  <h3>No meals saved yet</h3>
+  <p>Analyze a meal and save it to see your totals and trends here.</p>
+  <a class="btn" href="/analyzer">Analyze a meal</a>
+</div>
+
+<div id="dash-body" hidden>
+  <div class="stats">
+    <div class="stat"><div class="k">{{ icon("utensils") }}Meals analyzed</div><div class="v" id="s-total">0</div></div>
+    <div class="stat">
+      <div class="k">{{ icon("flame") }}Calories today</div>
+      <div class="v"><span id="s-cal">0</span> <small>kcal</small></div>
+      <div class="progress" id="goal-bar"><i id="goal-fill" style="width:0"></i></div>
+      <div class="hint" id="goal-text" style="margin-top:6px"></div>
+    </div>
+    <div class="stat"><div class="k">{{ icon("beef") }}Protein today</div><div class="v"><span id="s-protein">0</span> <small>g</small></div></div>
+    <div class="stat"><div class="k">{{ icon("wheat") }}Carbs today</div><div class="v"><span id="s-carbs">0</span> <small>g</small></div></div>
+    <div class="stat"><div class="k">{{ icon("droplet") }}Fat today</div><div class="v"><span id="s-fat">0</span> <small>g</small></div></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card" aria-labelledby="cal-trend-h">
+      <div class="card-title"><h2 id="cal-trend-h">Calories, last 7 days</h2></div>
+      <div class="chart-box"><canvas id="chart-calories" role="img" aria-label="Bar chart of calories per day for the last 7 days"></canvas></div>
+    </section>
+    <section class="card" aria-labelledby="macro-trend-h">
+      <div class="card-title"><h2 id="macro-trend-h">Macros, last 7 days</h2></div>
+      <div class="chart-box"><canvas id="chart-macros" role="img" aria-label="Line chart of protein, carbs and fat grams per day for the last 7 days"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid-3" style="margin-top:18px">
+    <section class="card" aria-labelledby="today-h">
+      <div class="card-title"><h2 id="today-h">Today's macro split</h2></div>
+      <div id="today-empty" class="muted small" hidden>Nothing logged today yet.</div>
+      <div class="chart-box short" id="today-chart-box"><canvas id="chart-today" role="img" aria-label="Doughnut chart of today's protein, carbs and fat in grams"></canvas></div>
+    </section>
+    <section class="card" aria-labelledby="week-h">
+      <div class="card-title"><h2 id="week-h">Weekly summary</h2></div>
+      <dl class="kv" id="week-summary"></dl>
+    </section>
+    <section class="card" aria-labelledby="top-h">
+      <div class="card-title"><h2 id="top-h">Most analyzed foods</h2></div>
+      <ul class="list" id="top-foods"></ul>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px" aria-labelledby="recent-h">
+    <div class="card-title"><h2 id="recent-h">Recent meals</h2><a href="/history" class="small">View all</a></div>
+    <div id="recent-meals"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/vendor/chart.umd.js"></script>
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

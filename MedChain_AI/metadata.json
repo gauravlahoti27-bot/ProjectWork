@@ -1,0 +1,8 @@
+{
+  "name": "MedChain AI - Intelligent Inventory",
+  "description": "AI-driven pharmaceutical and medical inventory intelligence platform with demand forecasting, stock-out prediction, procurement recommendations, anomaly detection, expiry management, and supplier intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

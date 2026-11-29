@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>BookVault | Add Book</title>
+
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="form.css">
+
+</head>
+
+
+<body>
+
+<div class="layout">
+
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+    <a href="index.html" class="brand">
+
+        <span class="logo">
+            B
+        </span>
+
+        <span>
+
+            <b>
+                BookVault
+            </b>
+
+            <small>
+                Smart Inventory
+            </small>
+
+        </span>
+
+    </a>
+
+
+    <nav>
+
+        <a href="index.html" class="nav-link">
+            ▦
+            <span>Dashboard</span>
+        </a>
+
+
+        <a href="catalog.html" class="nav-link">
+            ▤
+            <span>Book Catalog</span>
+        </a>
+
+
+        <a href="add-book.html" class="nav-link active">
+            ＋
+            <span>Add / Manage</span>
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <button
+            class="nav-link button-link"
+            id="themeBtn"
+        >
+            ☾
+            <span>Dark mode</span>
+        </button>
+
+
+        <button
+            class="nav-link button-link"
+            id="exportBtn"
+        >
+            ⇩
+            <span>Export library</span>
+        </button>
+
+
+        <small>
+            BookVault v2.0
+        </small>
+
+    </div>
+
+</aside>
+
+
+
+<!-- MAIN -->
+
+<main class="main">
+
+
+<header class="topbar">
+
+    <button
+        class="menu-btn"
+        id="menuBtn"
+    >
+        ☰
+    </button>
+
+
+    <div>
+
+        <h1 id="pageHeading">
+            Add New Book
+        </h1>
+
+        <p id="pageSubheading">
+            Create a complete inventory record
+        </p>
+
+    </div>
+
+
+    <div class="top-actions">
+
+        <a
+            href="catalog.html"
+            class="quick-add"
+        >
+            View Catalog
+        </a>
+
+
+        <span class="avatar">
+            BV
+        </span>
+
+    </div>
+
+</header>
+
+
+
+<div class="form-layout">
+
+
+<!-- FORM -->
+
+<form
+    id="bookForm"
+    class="form-card"
+>
+
+    <input
+        id="editId"
+        type="hidden"
+    >
+
+
+    <div class="form-section">
+
+        <span class="eyebrow">
+            BOOK INFORMATION
+        </span>
+
+
+        <h2>
+            Tell us about the book
+        </h2>
+
+
+        <p>
+            Fields marked with * are required.
+        </p>
+
+
+        <div class="form-grid">
+
+
+            <label class="full">
+
+                Book title *
+
+                <input
+                    id="title"
+                    required
+                    maxlength="120"
+                    placeholder="e.g. The Great Gatsby"
+                >
+
+            </label>
+
+
+            <label>
+
+                Author *
+
+                <input
+                    id="author"
+                    required
+                    maxlength="80"
+                    placeholder="e.g. F. Scott Fitzgerald"
+                >
+
+            </label>
+
+
+            <label>
+
+                ISBN *
+
+                <input
+                    id="isbn"
+                    required
+                    maxlength="30"
+                    placeholder="978-0-7432-7356-5"
+                >
+
+            </label>
+
+
+            <label>
+
+                Price (USD) *
+
+                <input
+                    id="price"
+                    type="number"
+                    min="0"
+                    step=".01"
+                    required
+                    placeholder="14.99"
+                >
+
+            </label>
+
+
+            <label>
+
+                Category *
+
+                <select
+                    id="category"
+                    required
+                >
+
+                    <option value="">
+                        Choose category
+                    </option>
+
+                    <option>
+                        Fiction
+                    </option>
+
+                    <option>
+                        Mystery
+                    </option>
+
+                    <option>
+                        Romance
+                    </option>
+
+                    <option>
+                        Science
+                    </option>
+
+                    <option>
+                        Technology
+                    </option>
+
+                    <option>
+                        Biography
+                    </option>
+
+                    <option>
+                        History
+                    </option>
+
+                    <option>
+                        Business
+                    </option>
+
+                    <option>
+                        Self-Help
+                    </option>
+
+                    <option>
+                        Other
+                    </option>
+
+                </select>
+
+            </label>
+
+
+            <label>
+
+                Stock quantity *
+
+                <input
+                    id="stock"
+                    type="number"
+                    min="0"
+                    step="1"
+                    required
+                    placeholder="10"
+                >
+
+            </label>
+
+
+            <label class="full">
+
+                Description
+
+                <textarea
+                    id="description"
+                    maxlength="500"
+                    rows="5"
+                    placeholder="Write a short description..."
+                ></textarea>
+
+
+                <small id="charCount">
+                    0 / 500
+                </small>
+
+            </label>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="form-footer">
+
+        <a
+            href="catalog.html"
+            class="secondary-btn"
+        >
+            Cancel
+        </a>
+
+
+        <button
+            type="submit"
+            class="primary-btn"
+            id="saveBtn"
+        >
+            Add Book
+        </button>
+
+    </div>
+
+</form>
+
+
+
+<!-- PREVIEW -->
+
+<aside class="side-stack">
+
+
+    <div class="preview-card">
+
+        <span class="eyebrow">
+            LIVE PREVIEW
+        </span>
+
+
+        <div
+            class="preview-cover"
+            id="previewCover"
+        >
+            BOOK
+        </div>
+
+
+        <h3 id="previewTitle">
+            Your book title
+        </h3>
+
+
+        <p id="previewAuthor">
+            Author name
+        </p>
+
+
+        <div>
+
+            <span id="previewCategory">
+                Category
+            </span>
+
+
+            <b id="previewPrice">
+                $0.00
+            </b>
+
+        </div>
+
+
+        <small id="previewStock">
+            0 copies
+        </small>
+
+    </div>
+
+
+    <div class="tip-card">
+
+        <b>
+            💡 Smart tip
+        </b>
+
+
+        <p>
+            Keep stock accurate so the dashboard can
+            warn you before a title runs out.
+        </p>
+
+    </div>
+
+</aside>
+
+
+</div>
+
+</main>
+
+</div>
+
+
+<div id="toast"></div>
+
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="form.js"></script>
+
+</body>
+
+</html>

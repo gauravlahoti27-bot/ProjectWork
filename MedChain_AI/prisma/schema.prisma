@@ -1,0 +1,655 @@
+// MedChain AI - database schema (PostgreSQL).
+// Money columns use Decimal; quantities are integers; every stock change is an InventoryTransaction.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- enums
+enum RoleName {
+  SYSTEM_ADMIN
+  HOSPITAL_ADMIN
+  INVENTORY_MANAGER
+  PHARMACIST
+  VENDOR
+}
+
+enum TxnType {
+  OPENING
+  RECEIPT
+  ISSUE
+  ADJUSTMENT
+  TRANSFER_OUT
+  TRANSFER_IN
+  WASTAGE
+}
+
+enum PoStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PARTIALLY_RECEIVED
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum RiskLevel {
+  CRITICAL
+  ELEVATED
+  NORMAL
+}
+
+enum Severity {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum AnomalyStatus {
+  ACTIVE
+  INVESTIGATING
+  REVIEWED
+  RESOLVED
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
+enum RecommendationStatus {
+  SUGGESTED
+  ACCEPTED
+  DISMISSED
+}
+
+// ---------------------------------------------------------------- access control
+model Facility {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  type      String
+  city      String?
+  coldChain Boolean  @default(false)
+  latitude  Float?
+  longitude Float?
+  active    Boolean  @default(true)
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  users           UserFacilityAccess[]
+  inventory       FacilityInventory[]
+  batches         InventoryBatch[]
+  transactions    InventoryTransaction[]
+  purchaseOrders  PurchaseOrder[]
+  forecasts       DemandForecast[]
+  risks           StockOutRisk[]
+  anomalies       Anomaly[]
+  transfersOut    StockTransfer[]        @relation("TransferFrom")
+  transfersIn     StockTransfer[]        @relation("TransferTo")
+  notifications   Notification[]
+  alerts          Alert[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         RoleName
+  supplierId   String?
+  active       Boolean   @default(true)
+  isDemo       Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+
+  supplier       Supplier?            @relation(fields: [supplierId], references: [id])
+  sessions       UserSession[]
+  facilities     UserFacilityAccess[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+  copilotMessages CopilotMessage[]
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  csrfToken String
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model UserFacilityAccess {
+  userId     String
+  facilityId String
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@id([userId, facilityId])
+}
+
+// ---------------------------------------------------------------- catalogue and inventory
+model ProductCategory {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  sku         String   @unique
+  name        String
+  genericName String?
+  ndc         String?
+  categoryId  String
+  unit        String
+  storage     String   @default("Ambient")
+  unitCost    Decimal  @db.Decimal(14, 2)
+  minOrderQty Int      @default(1)
+  archived    Boolean  @default(false)
+  isDemo      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category     ProductCategory        @relation(fields: [categoryId], references: [id])
+  inventory    FacilityInventory[]
+  batches      InventoryBatch[]
+  transactions InventoryTransaction[]
+  poItems      PurchaseOrderItem[]
+  forecasts    DemandForecast[]
+  risks        StockOutRisk[]
+  anomalies    Anomaly[]
+  transfers    StockTransfer[]
+  alerts       Alert[]
+
+  @@index([categoryId])
+}
+
+model FacilityInventory {
+  id           String @id @default(cuid())
+  productId    String
+  facilityId   String
+  minStock     Int    @default(0)
+  maxStock     Int    @default(0)
+  reorderLevel Int    @default(0)
+  safetyStock  Int    @default(0)
+
+  product  Product  @relation(fields: [productId], references: [id])
+  facility Facility @relation(fields: [facilityId], references: [id])
+
+  @@unique([productId, facilityId])
+  @@index([facilityId])
+}
+
+model InventoryBatch {
+  id              String    @id @default(cuid())
+  productId       String
+  facilityId      String
+  supplierId      String?
+  batchNumber     String
+  manufactureDate DateTime?
+  expiryDate      DateTime
+  quantity        Int
+  initialQuantity Int
+  unitCost        Decimal   @db.Decimal(14, 2)
+  receivedAt      DateTime  @default(now())
+  isDemo          Boolean   @default(false)
+
+  product      Product                @relation(fields: [productId], references: [id])
+  facility     Facility               @relation(fields: [facilityId], references: [id])
+  supplier     Supplier?              @relation(fields: [supplierId], references: [id])
+  transactions InventoryTransaction[]
+  transfers    StockTransfer[]
+  adjustments  StockAdjustment[]
+  receiptItems GoodsReceiptItem[]
+  expiryAlerts ExpiryAlert[]
+
+  @@unique([facilityId, productId, batchNumber])
+  @@index([expiryDate])
+  @@index([productId, facilityId])
+}
+
+model InventoryTransaction {
+  id            String   @id @default(cuid())
+  type          TxnType
+  productId     String
+  facilityId    String
+  batchId       String?
+  delta         Int
+  reason        String?
+  referenceType String?
+  referenceId   String?
+  userId        String?
+  isDemo        Boolean  @default(false)
+  occurredAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  product  Product         @relation(fields: [productId], references: [id])
+  facility Facility        @relation(fields: [facilityId], references: [id])
+  batch    InventoryBatch? @relation(fields: [batchId], references: [id])
+
+  @@index([productId, facilityId, occurredAt])
+  @@index([type, occurredAt])
+}
+
+model StockAdjustment {
+  id            String   @id @default(cuid())
+  batchId       String
+  previousQty   Int
+  newQty        Int
+  reason        String
+  userId        String
+  transactionId String
+  createdAt     DateTime @default(now())
+
+  batch InventoryBatch @relation(fields: [batchId], references: [id])
+
+  @@index([batchId])
+}
+
+// Batch-level movement between facilities (the "stock movement" record).
+model StockTransfer {
+  id             String   @id @default(cuid())
+  productId      String
+  batchId        String
+  fromFacilityId String
+  toFacilityId   String
+  quantity       Int
+  reason         String?
+  userId         String
+  outTxnId       String
+  inTxnId        String
+  newBatchId     String?
+  createdAt      DateTime @default(now())
+
+  product      Product        @relation(fields: [productId], references: [id])
+  batch        InventoryBatch @relation(fields: [batchId], references: [id])
+  fromFacility Facility       @relation("TransferFrom", fields: [fromFacilityId], references: [id])
+  toFacility   Facility       @relation("TransferTo", fields: [toFacilityId], references: [id])
+
+  @@index([fromFacilityId])
+  @@index([toFacilityId])
+}
+
+// ---------------------------------------------------------------- suppliers
+model Supplier {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  category  String
+  tier      String?
+  active    Boolean  @default(true)
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  contacts    SupplierContact[]
+  contracts   SupplierContract[]
+  deliveries  SupplierDelivery[]
+  assessments SupplierAssessment[]
+  orders      PurchaseOrder[]
+  batches     InventoryBatch[]
+  users       User[]
+}
+
+model SupplierContact {
+  id         String  @id @default(cuid())
+  supplierId String
+  name       String
+  email      String?
+  phone      String?
+  isPrimary  Boolean @default(false)
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+}
+
+model SupplierContract {
+  id         String   @id @default(cuid())
+  supplierId String
+  reference  String
+  startDate  DateTime
+  endDate    DateTime
+  active     Boolean  @default(true)
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+  @@index([endDate])
+}
+
+model SupplierDelivery {
+  id            String    @id @default(cuid())
+  supplierId    String
+  purchaseOrderId String?
+  expectedDate  DateTime
+  deliveredDate DateTime?
+  orderedQty    Int
+  receivedQty   Int       @default(0)
+  returnedQty   Int       @default(0)
+  qualityIssue  Boolean   @default(false)
+  isDemo        Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  supplier      Supplier       @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  purchaseOrder PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+
+  @@index([supplierId, expectedDate])
+}
+
+// Manually entered scorecard. Calculated metrics come from SupplierDelivery and are never stored here.
+model SupplierAssessment {
+  id               String   @id @default(cuid())
+  supplierId       String
+  assessorId       String
+  reliabilityScore Int
+  complianceScore  Int
+  grade            String
+  notes            String?
+  createdAt        DateTime @default(now())
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+}
+
+// ---------------------------------------------------------------- procurement
+model PurchaseOrder {
+  id              String    @id @default(cuid())
+  number          String    @unique
+  facilityId      String
+  supplierId      String
+  status          PoStatus  @default(DRAFT)
+  source          String    @default("manual")
+  createdById     String
+  submittedAt     DateTime?
+  approvedById    String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  expectedDate    DateTime?
+  totalCost       Decimal   @db.Decimal(14, 2)
+  notes           String?
+  isDemo          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  facility   Facility            @relation(fields: [facilityId], references: [id])
+  supplier   Supplier            @relation(fields: [supplierId], references: [id])
+  items      PurchaseOrderItem[]
+  receipts   GoodsReceipt[]
+  approvals  ProcurementApproval[]
+  deliveries SupplierDelivery[]
+
+  @@index([facilityId, status])
+  @@index([supplierId])
+}
+
+model PurchaseOrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String
+  quantity    Int
+  receivedQty Int     @default(0)
+  unitCost    Decimal @db.Decimal(14, 2)
+
+  order        PurchaseOrder      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product            @relation(fields: [productId], references: [id])
+  receiptItems GoodsReceiptItem[]
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model GoodsReceipt {
+  id           String   @id @default(cuid())
+  orderId      String
+  receivedById String
+  receivedAt   DateTime @default(now())
+  notes        String?
+
+  order PurchaseOrder       @relation(fields: [orderId], references: [id])
+  items GoodsReceiptItem[]
+
+  @@index([orderId])
+}
+
+model GoodsReceiptItem {
+  id        String @id @default(cuid())
+  receiptId String
+  poItemId  String
+  batchId   String
+  quantity  Int
+
+  receipt GoodsReceipt      @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  poItem  PurchaseOrderItem @relation(fields: [poItemId], references: [id])
+  batch   InventoryBatch    @relation(fields: [batchId], references: [id])
+
+  @@index([receiptId])
+}
+
+model ProcurementApproval {
+  id         String           @id @default(cuid())
+  orderId    String
+  approverId String
+  decision   ApprovalDecision
+  comment    String?
+  createdAt  DateTime         @default(now())
+
+  order PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+// ---------------------------------------------------------------- analytics outputs
+model DemandForecast {
+  id               String   @id @default(cuid())
+  productId        String
+  facilityId       String?
+  horizonDays      Int
+  method           String
+  modelVersion     String
+  historyStart     DateTime
+  historyEnd       DateTime
+  historyDays      Int
+  historicalDaily  Float
+  predictedTotal   Float
+  confidence       Float?
+  sufficientData   Boolean
+  note             String?
+  series           Json
+  generatedById    String?
+  generatedAt      DateTime @default(now())
+
+  product  Product   @relation(fields: [productId], references: [id])
+  facility Facility? @relation(fields: [facilityId], references: [id])
+
+  @@index([productId, facilityId, generatedAt])
+}
+
+model StockOutRisk {
+  id               String    @id @default(cuid())
+  productId        String
+  facilityId       String
+  available        Int
+  incoming         Int
+  dailyConsumption Float
+  daysRemaining    Float?
+  leadTimeDays     Int
+  riskScore        Int
+  level            RiskLevel
+  reorderBy        DateTime?
+  explanation      String
+  modelVersion     String
+  analyzedAt       DateTime  @default(now())
+
+  product  Product  @relation(fields: [productId], references: [id])
+  facility Facility @relation(fields: [facilityId], references: [id])
+
+  @@unique([productId, facilityId])
+  @@index([level])
+}
+
+model Anomaly {
+  id             String        @id @default(cuid())
+  fingerprint    String        @unique
+  productId      String
+  facilityId     String
+  kind           String
+  severity       Severity
+  observed       Float
+  baseline       Float
+  deviationPct   Float
+  method         String
+  explanation    String
+  suggestedSteps Json
+  series         Json
+  status         AnomalyStatus @default(ACTIVE)
+  detectedAt     DateTime      @default(now())
+  resolvedAt     DateTime?
+
+  product  Product       @relation(fields: [productId], references: [id])
+  facility Facility      @relation(fields: [facilityId], references: [id])
+  notes    AnomalyNote[]
+
+  @@index([status, severity])
+  @@index([facilityId])
+}
+
+model AnomalyNote {
+  id        String   @id @default(cuid())
+  anomalyId String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  anomaly Anomaly @relation(fields: [anomalyId], references: [id], onDelete: Cascade)
+
+  @@index([anomalyId])
+}
+
+model ExpiryAlert {
+  id           String   @id @default(cuid())
+  fingerprint  String   @unique
+  batchId      String
+  level        String
+  daysToExpiry Int
+  createdAt    DateTime @default(now())
+
+  batch InventoryBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+}
+
+model AIRecommendation {
+  id         String               @id @default(cuid())
+  type       String
+  userId     String
+  payload    Json
+  status     RecommendationStatus @default(SUGGESTED)
+  createdAt  DateTime             @default(now())
+  decidedAt  DateTime?
+
+  @@index([userId, status])
+}
+
+// One row per analytics run or Copilot answer (what was asked, which data scope and model).
+model AIAnalysisHistory {
+  id           String   @id @default(cuid())
+  kind         String
+  userId       String?
+  scope        Json
+  modelVersion String
+  summary      String
+  createdAt    DateTime @default(now())
+
+  @@index([kind, createdAt])
+}
+
+model CopilotMessage {
+  id             String   @id @default(cuid())
+  userId         String
+  conversationId String
+  role           String
+  content        String
+  meta           Json?
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, conversationId, createdAt])
+}
+
+// ---------------------------------------------------------------- notifications, alerts, audit
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  facilityId String?
+  type       String
+  priority   Priority  @default(MEDIUM)
+  title      String
+  body       String
+  entityType String?
+  entityId   String?
+  dedupeKey  String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  facility Facility? @relation(fields: [facilityId], references: [id])
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt])
+}
+
+// User-defined alert rule (days-of-cover threshold) created from the "Create Alert" dialog.
+model Alert {
+  id            String   @id @default(cuid())
+  productId     String
+  facilityId    String?
+  thresholdDays Int
+  channel       String   @default("in_app")
+  active        Boolean  @default(true)
+  createdById   String
+  createdAt     DateTime @default(now())
+
+  product  Product   @relation(fields: [productId], references: [id])
+  facility Facility? @relation(fields: [facilityId], references: [id])
+
+  @@index([productId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  facilityId String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

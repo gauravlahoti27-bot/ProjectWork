@@ -1,0 +1,102 @@
+/* Design tokens. Dark = deep navy + violet/cyan glow. Light = clean cool-white + navy ink.
+   Both themes use the same names, so components never branch on theme. */
+:root {
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* ---- light theme (default) ---- */
+  --bg: #f2f4fb;
+  --surface: #ffffff;
+  --surface-2: #eceffb;
+  --card: rgba(255, 255, 255, 0.82);          /* glass panel fill */
+  --line: #dde1f4;
+  --line-strong: #c3c9e6;
+
+  --ink: #0e1230;
+  --ink-2: #434a72;
+  --ink-3: #596092;
+
+  --primary: #4b3fe4;                          /* violet: links, selected states */
+  --primary-hover: #3a2fc7;
+  --on-primary: #ffffff;
+  --violet: #5b52f0;
+  --purple: #8b3dff;
+  --cyan: #06b6d4;
+
+  --accent: #0ea5c6;                           /* cyan: highlights, markers */
+  --accent-soft: #def4fa;
+  --on-accent: #032430;
+  --accent-text: #0b6a86;
+
+  --ok: #0b7f6f;
+  --ok-soft: #d9f3ee;
+  --danger: #b8362a;
+  --danger-soft: #fbe7e4;
+
+  --focus: #4b3fe4;
+  --scrim: rgba(10, 12, 40, 0.5);
+
+  --grad-brand: linear-gradient(135deg, #5b52f0 0%, #8b3dff 100%);
+  --grad-brand-hover: linear-gradient(135deg, #4a41dc 0%, #7a2ee8 100%);
+  --grad-text: linear-gradient(100deg, #4b3fe4 10%, #0891b2 95%);
+  --glow: 0 10px 30px -10px rgba(91, 82, 240, 0.55);
+  --shadow-card: 0 1px 2px rgba(20, 24, 70, 0.05), 0 12px 32px -18px rgba(40, 40, 120, 0.28);
+  --shadow-pop: 0 28px 70px -24px rgba(20, 22, 70, 0.45);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+
+  --ambient:
+    radial-gradient(900px 520px at 8% -8%, rgba(139, 61, 255, 0.13), transparent 60%),
+    radial-gradient(800px 480px at 100% 4%, rgba(6, 182, 212, 0.14), transparent 60%);
+  --nav-bg: rgba(255, 255, 255, 0.78);
+  --hero-end: #14185a;                          /* final-CTA / auth side panel (navy in both themes) */
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --rail-w: 252px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg: #080c1d;
+  --surface: #11163a;
+  --surface-2: #1a2050;
+  --card: rgba(22, 28, 66, 0.62);
+  --line: #242b5c;
+  --line-strong: #38407f;
+
+  --ink: #eef1ff;
+  --ink-2: #b9c0e6;
+  --ink-3: #97a0cd;
+
+  --primary: #a99dff;
+  --primary-hover: #c4bbff;
+  --on-primary: #0a0d24;
+
+  --accent: #22d3ee;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --on-accent: #02222c;
+  --accent-text: #5fe4f7;
+
+  --ok: #4fd8c4;
+  --ok-soft: rgba(79, 216, 196, 0.13);
+  --danger: #ff9488;
+  --danger-soft: rgba(255, 148, 136, 0.13);
+
+  --focus: #8f84ff;
+  --scrim: rgba(2, 4, 16, 0.72);
+
+  --grad-text: linear-gradient(100deg, #b4aaff 5%, #4fe0f5 95%);
+  --glow: 0 0 0 1px rgba(139, 124, 255, 0.35), 0 12px 34px -8px rgba(108, 92, 255, 0.55);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.75);
+  --shadow-pop: 0 28px 70px -20px rgba(0, 0, 0, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.06);
+
+  --ambient:
+    radial-gradient(900px 560px at 6% -10%, rgba(108, 92, 255, 0.26), transparent 60%),
+    radial-gradient(820px 520px at 100% 0%, rgba(0, 229, 255, 0.13), transparent 60%),
+    radial-gradient(700px 500px at 50% 115%, rgba(139, 61, 255, 0.14), transparent 60%);
+  --nav-bg: rgba(10, 14, 38, 0.72);
+  --hero-end: #0d1140;
+  color-scheme: dark;
+}

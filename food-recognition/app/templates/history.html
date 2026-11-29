@@ -1,0 +1,63 @@
+{% extends "app_shell.html" %}
+{% from "_macros.html" import icon %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Meal history</h1>
+    <p>Every meal you have saved. Open a meal to see the details, change its serving or delete it.</p>
+  </div>
+  <a class="btn" href="/analyzer">{{ icon("plus") }}Analyze a meal</a>
+</div>
+
+<section class="card" aria-label="Filters">
+  <form class="toolbar" id="filters" role="search">
+    <div class="field"><label for="f-q">Search by food</label><input class="input" id="f-q" type="search" placeholder="e.g. biryani" autocomplete="off"></div>
+    <div class="field"><label for="f-from">From</label><input class="input" id="f-from" type="date"></div>
+    <div class="field"><label for="f-to">To</label><input class="input" id="f-to" type="date"></div>
+    <button class="btn btn-secondary" type="button" id="f-clear">Clear filters</button>
+  </form>
+</section>
+
+<section class="card" aria-live="polite">
+  <div class="card-title"><h2 id="list-title">Meals</h2><span class="muted small" id="list-count"></span></div>
+  <div id="list-loading" class="stack"><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:64px"></div></div>
+  <div id="list-error" class="banner banner-danger" role="alert" hidden>{{ icon("triangle-alert") }}<div><strong>Could not load your meals</strong><p id="list-error-text"></p></div></div>
+  <div id="list-empty" class="empty" hidden>
+    {{ icon("utensils") }}
+    <h3 id="empty-title">No meals saved yet</h3>
+    <p id="empty-text">Analyze a meal and save it. It will show up here.</p>
+    <a class="btn" id="empty-cta" href="/analyzer">Analyze a meal</a>
+  </div>
+  <div id="meal-list"></div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn btn-secondary" type="button" id="load-more" hidden>Load more</button></div>
+</section>
+
+<dialog id="meal-dialog" aria-labelledby="md-title">
+  <div class="dialog-body">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h2 id="md-title">Meal</h2><p class="muted small" id="md-time"></p></div>
+      <button class="btn btn-ghost btn-icon" type="button" id="md-close" aria-label="Close">{{ icon("x") }}</button>
+    </div>
+    <div class="stack" style="margin-top:16px">
+      <div class="thumb lg" id="md-photo"></div>
+      <div class="nutri-hero"><strong id="md-cal">0</strong><span class="muted">kcal (estimate)</span></div>
+      <div class="macros" style="margin-top:0">
+        <div class="macro protein"><b id="md-protein"></b><span>Protein</span></div>
+        <div class="macro carbs"><b id="md-carbs"></b><span>Carbs</span></div>
+        <div class="macro fat"><b id="md-fat"></b><span>Fat</span></div>
+      </div>
+      <p class="small muted" id="md-ai"></p>
+      <div class="grid-2" style="gap:14px">
+        <div class="field"><label for="md-food">Food</label><select class="select" id="md-food"></select></div>
+        <div class="field"><label for="md-serving">Serving weight (g)</label><input class="input" id="md-serving" type="number" min="5" max="2000" step="1"></div>
+      </div>
+      <p class="field-error" id="md-error" role="alert"></p>
+    </div>
+    <div class="dialog-actions" style="justify-content:space-between">
+      <button class="btn btn-danger-outline" type="button" id="md-delete">{{ icon("trash-2") }}Delete meal</button>
+      <button class="btn" type="button" id="md-save">Save changes</button>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="/static/js/history.js"></script>{% endblock %}

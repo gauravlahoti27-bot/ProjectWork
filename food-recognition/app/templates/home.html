@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block body %}
+<header class="site-nav">
+  <a class="brand" href="/"><span class="brand-mark">{{ icon("leaf") }}</span>Smart Food Analyzer</a>
+  <nav aria-label="Main">
+    <a class="hide-sm" href="#how-it-works">How it works</a>
+    <a class="hide-sm" href="#features">Features</a>
+    <a class="hide-sm" href="/dashboard">Dashboard</a>
+    <button class="btn btn-ghost btn-icon" type="button" data-theme-toggle aria-label="Switch colour theme"><span data-theme-icon>{{ icon("moon") }}</span></button>
+    <a class="btn btn-sm" href="/analyzer">Start analyzing</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <div>
+      <h1>Photograph a meal. Get an honest nutrition estimate.</h1>
+      <p class="lead">An OpenCLIP vision model suggests what is on your plate. You confirm the food and the portion, and every saved meal builds a private nutrition log.</p>
+      <div class="cta">
+        <a class="btn btn-lg" href="/analyzer">{{ icon("camera") }}Start analyzing</a>
+        <a class="btn btn-secondary btn-lg" href="#how-it-works">See how it works</a>
+      </div>
+    </div>
+    <aside class="pipeline" aria-labelledby="foods-heading">
+      <h2 id="foods-heading">Recognises {{ foods|length }} foods, including everyday Indian dishes</h2>
+      <div class="food-chips">
+        {% for food in foods %}<span class="chip">{{ food.name }}</span>{% endfor %}
+      </div>
+      <p class="hint" style="margin-top:14px">Anything outside this list is flagged as unsupported instead of being forced into the closest match.</p>
+    </aside>
+  </section>
+
+  <section class="wrap section" id="how-it-works">
+    <div class="section-head">
+      <h2>How it works</h2>
+      <p>Four steps from photo to logged meal. You stay in control of the last two.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Upload a photo</h3><p>Drop in a JPG, PNG or WebP. The server checks that it is a real image and strips location data.</p></div>
+      <div class="step"><h3>The model matches it</h3><p>OpenCLIP compares your photo with text descriptions of each supported food and returns its top three guesses with scores.</p></div>
+      <div class="step"><h3>Confirm and set the portion</h3><p>Correct the food if the model is wrong, then enter the serving weight. Values are scaled from {{ basis_g|int }} g reference figures.</p></div>
+      <div class="step"><h3>Save and track</h3><p>Saved meals feed your dashboard, weekly trends and searchable history.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="features">
+    <div class="section-head">
+      <h2>What is inside</h2>
+    </div>
+    <div class="features">
+      <div class="feature"><div class="ic-wrap">{{ icon("scan-search", "ic-lg") }}</div><h3>Zero-shot recognition</h3><p>OpenCLIP ViT-B-32 runs on your machine. No paid API and no training data to prepare.</p></div>
+      <div class="feature"><div class="ic-wrap">{{ icon("pencil", "ic-lg") }}</div><h3>Correct the AI</h3><p>Pick another food from the top three or from the full list. Corrections are recorded with the meal.</p></div>
+      <div class="feature"><div class="ic-wrap">{{ icon("flame", "ic-lg") }}</div><h3>Serving-size scaling</h3><p>Calories, protein, carbs and fat scale with the weight you enter, clearly labelled as estimates.</p></div>
+      <div class="feature"><div class="ic-wrap">{{ icon("layout-dashboard", "ic-lg") }}</div><h3>Dashboard</h3><p>Today's totals, seven-day trends, your most frequent foods. Every figure comes from saved meals.</p></div>
+      <div class="feature"><div class="ic-wrap">{{ icon("history", "ic-lg") }}</div><h3>Searchable history</h3><p>Filter by name or date, open any meal, edit its serving or delete it.</p></div>
+      <div class="feature"><div class="ic-wrap">{{ icon("database", "ic-lg") }}</div><h3>Stored locally</h3><p>Meals live in a SQLite file next to the app. Export or erase them from Settings at any time.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="honest">
+      {{ icon("info", "ic-lg") }}
+      <div>
+        <h2>What the estimates mean</h2>
+        <p style="margin-top:8px">The model recognises what a dish looks like. It cannot weigh your portion, see hidden ingredients or tell similar dishes apart every time. Scores are model probabilities, not guaranteed accuracy, and nutrition values are reference estimates. Treat results as a starting point and correct them when they are off.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Smart Food Analyzer. FastAPI, OpenCLIP and SQLite.</span>
+    <nav aria-label="Footer">
+      <a href="/analyzer">Analyze</a><a href="/dashboard">Dashboard</a><a href="/history">History</a><a href="/settings">Settings</a><a href="/docs">API docs</a>
+    </nav>
+  </div>
+</footer>
+{% endblock %}

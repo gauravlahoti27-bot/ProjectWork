@@ -1,14 +1,72 @@
-# Java / Maven
-**/target/
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+secrets/
+credentials/
 
 # Python
 **/__pycache__/
 *.py[cod]
 .venv/
 venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Environment variables
-.env
+# Node / frontend
+**/node_modules/
+**/dist/
+**/.vite/
+.npm/
 
-# IDE
+# Java / Maven / Gradle
+**/target/
+**/build/
+.gradle/
+*.class
+
+# Local databases and runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+**/uploads/*
+!**/uploads/.gitkeep
+
+# IDE and OS
 .idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Node dependencies and builds
+node_modules/
+dist/
+
+# Java build output
+target/

@@ -1,0 +1,34 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Photograph a meal, let an OpenCLIP model suggest what it is, and track the estimated nutrition.">
+  <title>{% if active != "home" %}{{ page_title }} · {% endif %}{{ settings.app_name }}</title>
+  <link rel="icon" href="/static/images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/theme-init.js"></script>
+</head>
+<body data-page="{{ active }}" data-max-upload-mb="{{ settings.max_upload_mb }}">
+  {% block body %}{% endblock %}
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-body">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p class="muted" id="confirm-message" style="margin-top:8px"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" id="confirm-cancel">Cancel</button>
+        <button class="btn btn-danger" type="button" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/js/core.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

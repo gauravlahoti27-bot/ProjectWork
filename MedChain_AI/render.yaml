@@ -1,0 +1,28 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+# DATABASE_URL: paste a free Neon (neon.tech) Postgres connection string when Render asks.
+services:
+  - type: web
+    name: medchain-ai
+    runtime: node
+    plan: free
+    # Migrations + demo seed run during build (seed skips itself if users already exist)
+    buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy && npm run db:seed
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: SEED_DEMO_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false

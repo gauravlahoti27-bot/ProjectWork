@@ -1,0 +1,42 @@
+{% extends "app_shell.html" %}
+{% from "_macros.html" import icon %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Profile</h1>
+    <p>Your name and email are stored in this app's database and are only used on this page.</p>
+  </div>
+</div>
+
+<div class="grid-2" style="align-items:start">
+  <section class="card" aria-labelledby="pf-h">
+    <div class="card-title"><h2 id="pf-h">Your details</h2></div>
+    <form class="stack" id="profile-form" novalidate>
+      <div class="field"><label for="p-name">Full name</label><input class="input" id="p-name" maxlength="120" autocomplete="name"><span class="field-error" id="p-name-err"></span></div>
+      <div class="field"><label for="p-email">Email</label><input class="input" id="p-email" type="email" maxlength="254" autocomplete="email"><span class="field-error" id="p-email-err"></span></div>
+      <div class="row"><button class="btn" type="submit" id="p-save">Save profile</button></div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="av-h">
+    <div class="card-title"><h2 id="av-h">Profile photo</h2></div>
+    <div class="row" style="gap:20px">
+      <div class="avatar" id="p-avatar" aria-hidden="true"></div>
+      <div class="stack" style="gap:10px">
+        <div class="row">
+          <button class="btn btn-secondary btn-sm" type="button" id="av-upload">{{ icon("upload") }}Upload photo</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="av-remove" hidden>Remove</button>
+        </div>
+        <p class="hint">Optional. JPG, PNG or WebP. It is cropped to a square.</p>
+        <input type="file" id="av-input" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1">
+      </div>
+    </div>
+    <p class="field-error" id="av-error" role="alert"></p>
+    <dl class="kv" style="margin-top:20px">
+      <dt>Meals saved</dt><dd id="p-meals">0</dd>
+      <dt>Profile created</dt><dd id="p-since"></dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/profile.js"></script>{% endblock %}

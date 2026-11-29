@@ -1,0 +1,100 @@
+{% extends "app_shell.html" %}
+{% from "_macros.html" import icon %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Analyze food</h1>
+    <p>Upload a photo of a meal. The model suggests what it is; you confirm the food and the portion before saving.</p>
+  </div>
+</div>
+
+<div class="analyzer">
+  <!-- Left: photo -->
+  <section class="card" aria-labelledby="photo-heading">
+    <div class="card-title"><h2 id="photo-heading">Photo</h2></div>
+
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-describedby="drop-hint">
+      {{ icon("image-plus") }}
+      <div><strong>Drag a photo here</strong> or <span style="color:var(--primary);font-weight:650">browse</span></div>
+      <p class="hint" id="drop-hint">JPG, PNG or WebP, up to {{ "%g"|format(settings.max_upload_mb) }} MB</p>
+      <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1">
+    </div>
+
+    <div id="preview-wrap" hidden class="stack">
+      <div class="preview" id="preview-box">
+        <img id="preview-img" alt="Preview of the uploaded meal">
+        <div class="scanline" id="scanline" hidden></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-lg" type="button" id="analyze-btn">{{ icon("scan-search") }}<span class="btn-label">Analyze food</span></button>
+        <button class="btn btn-secondary" type="button" id="replace-btn">{{ icon("refresh-cw") }}Replace</button>
+        <button class="btn btn-ghost" type="button" id="remove-btn">{{ icon("x") }}Remove</button>
+      </div>
+    </div>
+    <p class="field-error" id="upload-error" role="alert"></p>
+  </section>
+
+  <!-- Right: results -->
+  <section class="card" aria-labelledby="result-heading" aria-live="polite">
+    <div class="card-title"><h2 id="result-heading">Result</h2><span class="badge" id="ai-badge" hidden>AI prediction</span></div>
+
+    <div id="result-empty" class="empty">
+      {{ icon("utensils") }}
+      <h3>No analysis yet</h3>
+      <p>Add a photo and choose Analyze food. Results appear here.</p>
+    </div>
+
+    <div id="result-loading" class="stack" hidden>
+      <div class="skeleton" style="height:22px;width:60%"></div>
+      <div class="skeleton" style="height:56px"></div>
+      <div class="skeleton" style="height:56px"></div>
+      <p class="muted small">The model is comparing your photo with the supported foods. The first analysis after startup can take a few seconds.</p>
+    </div>
+
+    <div id="result-error" class="banner banner-danger" role="alert" hidden>
+      {{ icon("triangle-alert") }}<div><strong id="error-title">Could not analyze this photo</strong><p id="error-text"></p></div>
+    </div>
+
+    <div id="result-body" class="stack" hidden>
+      <div class="banner" id="result-banner">{{ icon("info") }}<p id="result-message"></p></div>
+
+      <div>
+        <div class="label" style="margin-bottom:8px">Top matches</div>
+        <div class="stack" id="predictions" style="gap:8px"></div>
+        <p class="hint" style="margin-top:8px">Scores are the model's probabilities across the supported foods. They are not guaranteed accuracy.</p>
+      </div>
+
+      <div class="grid-2" style="gap:14px">
+        <div class="field">
+          <label for="food-select">Food</label>
+          <select class="select" id="food-select"></select>
+        </div>
+        <div class="field">
+          <label for="serving-input">Serving weight (g)</label>
+          <input class="input" id="serving-input" type="number" inputmode="decimal" min="5" max="2000" step="1" value="100">
+        </div>
+      </div>
+      <div class="row" id="serving-presets" aria-label="Serving presets" style="gap:8px"></div>
+      <p class="field-error" id="serving-error" role="alert"></p>
+
+      <div id="nutrition-card" class="card" style="background:var(--surface-2);box-shadow:none">
+        <div class="muted small" id="nutrition-caption">Estimated nutrition</div>
+        <div class="nutri-hero"><strong id="n-cal">0</strong><span class="muted">kcal</span></div>
+        <div class="macros">
+          <div class="macro protein"><b id="n-protein">0 g</b><span>Protein</span></div>
+          <div class="macro carbs"><b id="n-carbs">0 g</b><span>Carbs</span></div>
+          <div class="macro fat"><b id="n-fat">0 g</b><span>Fat</span></div>
+        </div>
+        <p class="hint" style="margin-top:12px" id="nutrition-note"></p>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-lg" type="button" id="save-btn">{{ icon("check") }}<span>Save meal</span></button>
+        <a class="btn btn-secondary" id="history-link" href="/history" hidden>View history</a>
+        <button class="btn btn-ghost" type="button" id="another-btn" hidden>{{ icon("plus") }}Analyze another</button>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/analyzer.js"></script>{% endblock %}

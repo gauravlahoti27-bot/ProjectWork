@@ -1,0 +1,16 @@
+# Starts PostgreSQL for development:   docker compose up -d
+# Data survives restarts (named volume). Wipe everything with:   docker compose down -v
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: alumni
+      POSTGRES_PASSWORD: alumni
+      POSTGRES_DB: alumni_portal
+    ports:
+      - "5432:5432"
+    volumes:
+      - alumni_pgdata:/var/lib/postgresql/data
+volumes:
+  alumni_pgdata:

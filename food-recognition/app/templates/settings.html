@@ -1,0 +1,73 @@
+{% extends "app_shell.html" %}
+{% from "_macros.html" import icon %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p>Appearance, daily goal and your data. Changes are saved as soon as you make them.</p>
+  </div>
+</div>
+
+<div class="stack" style="max-width:760px">
+  <section class="card" aria-labelledby="ap-h">
+    <h2 id="ap-h" style="margin-bottom:6px">Appearance</h2>
+    <div class="setting-row">
+      <div><strong>Theme</strong><p>Light, dark, or follow your device.</p></div>
+      <div class="segmented" role="group" aria-label="Theme" id="theme-seg">
+        <button type="button" data-theme-value="light" aria-pressed="false">{{ icon("sun") }}Light</button>
+        <button type="button" data-theme-value="dark" aria-pressed="false">{{ icon("moon") }}Dark</button>
+        <button type="button" data-theme-value="system" aria-pressed="false">Device</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="gn-h">
+    <h2 id="gn-h" style="margin-bottom:6px">Goal and notifications</h2>
+    <div class="setting-row">
+      <div class="field" style="flex:1;max-width:240px"><label for="s-goal">Daily calorie goal (kcal)</label><input class="input" id="s-goal" type="number" min="500" max="10000" step="50"><span class="field-error" id="s-goal-err"></span></div>
+      <button class="btn btn-secondary" type="button" id="s-goal-save">Save goal</button>
+    </div>
+    <div class="setting-row">
+      <div><strong>Goal alerts</strong><p>Tell me when a saved meal takes today's total over my calorie goal.</p></div>
+      <label class="switch"><input type="checkbox" id="s-goal-alerts" aria-label="Goal alerts"><span></span></label>
+    </div>
+    <div class="setting-row">
+      <div><strong>Save confirmations</strong><p>Show a message when a meal is saved.</p></div>
+      <label class="switch"><input type="checkbox" id="s-save-confirm" aria-label="Save confirmations"><span></span></label>
+    </div>
+    <div class="setting-row">
+      <div><strong>Browser notifications</strong><p id="notif-status">Also show goal alerts as system notifications while this app is open.</p></div>
+      <button class="btn btn-secondary btn-sm" type="button" id="notif-btn">Allow notifications</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="dt-h">
+    <h2 id="dt-h" style="margin-bottom:6px">Your data</h2>
+    <div class="setting-row">
+      <div><strong>Download your data</strong><p>Profile, settings and every saved meal as a JSON file.</p></div>
+      <a class="btn btn-secondary" href="/api/account/export" download>{{ icon("download") }}Export</a>
+    </div>
+    <div class="setting-row">
+      <div><strong>Clear meal history</strong><p>Permanently deletes all saved meals and their photos. Profile and settings stay.</p></div>
+      <button class="btn btn-danger-outline" type="button" id="clear-history">{{ icon("trash-2") }}Clear history</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ac-h">
+    <h2 id="ac-h" style="margin-bottom:6px">Account</h2>
+    <div class="setting-row">
+      <div><strong>Sign-in</strong><p>This app has no accounts or passwords. Data stays in the database of the machine that runs it, so there is nothing to log out of.</p></div>
+    </div>
+    <div class="setting-row">
+      <div><strong>Reset everything</strong><p>Deletes all meals and photos, and resets your profile and settings to the defaults.</p></div>
+      <button class="btn btn-danger" type="button" id="reset-all">Reset all data</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ab-h">
+    <h2 id="ab-h" style="margin-bottom:6px">About</h2>
+    <dl class="kv" id="about"><dt>Model</dt><dd>Loading</dd></dl>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/settings.js"></script>{% endblock %}

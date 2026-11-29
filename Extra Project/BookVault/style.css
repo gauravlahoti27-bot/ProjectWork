@@ -1,0 +1,410 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: #171717;
+}
+
+
+/* ================= CONTAINER ================= */
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 20px auto;
+}
+
+
+/* ================= HEADER ================= */
+
+header {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+header h1 {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+
+/* ================= TABS ================= */
+
+.tabs {
+    display: flex;
+    background: #eeeeF2;
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 18px;
+}
+
+.tab {
+    width: 50%;
+    border: none;
+    background: transparent;
+    padding: 8px;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tab.active {
+    background: white;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+}
+
+
+/* ================= SECTION ================= */
+
+.section {
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+
+    padding: 18px;
+
+    min-height: 350px;
+}
+
+
+/* ================= SECTION HEADER ================= */
+
+.section-header h2 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.section-header p {
+    font-size: 11px;
+    color: #777;
+    margin-bottom: 18px;
+}
+
+
+/* ================= SEARCH ================= */
+
+#searchInput {
+    width: 100%;
+
+    padding: 9px 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #f1f1f4;
+
+    font-size: 11px;
+
+    outline: none;
+
+    margin-bottom: 10px;
+}
+
+#searchInput:focus {
+    box-shadow: 0 0 0 1px #aaa;
+}
+
+
+/* ================= FILTERS ================= */
+
+.filters {
+    display: flex;
+    gap: 5px;
+
+    margin-bottom: 15px;
+}
+
+.filter {
+    border: none;
+
+    padding: 6px 10px;
+
+    border-radius: 5px;
+
+    background: #f0f0f2;
+
+    font-size: 10px;
+
+    cursor: pointer;
+}
+
+.filter.active {
+    background: #050509;
+    color: white;
+}
+
+
+/* ================= BOOK COUNT ================= */
+
+.book-count {
+    font-size: 10px;
+    color: #777;
+
+    margin-bottom: 10px;
+}
+
+
+/* ================= BOOK CONTAINER ================= */
+
+.book-container {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 10px;
+}
+
+
+/* ================= BOOK CARD ================= */
+
+.book-card {
+    border: 1px solid #e4e4e4;
+
+    border-radius: 9px;
+
+    padding: 14px;
+
+    min-height: 130px;
+
+    position: relative;
+
+    background: white;
+
+    transition: 0.2s;
+}
+
+.book-card:hover {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+}
+
+
+/* Book Title */
+
+.book-title {
+    font-size: 11px;
+    font-weight: 600;
+
+    margin-bottom: 6px;
+
+    padding-right: 20px;
+}
+
+
+/* Author */
+
+.book-author {
+    font-size: 10px;
+    color: #777;
+
+    margin-bottom: 20px;
+}
+
+
+/* ISBN */
+
+.book-isbn-label {
+    font-size: 8px;
+    color: #999;
+
+    margin-bottom: 2px;
+}
+
+.book-isbn {
+    font-size: 9px;
+
+    margin-bottom: 8px;
+}
+
+
+/* Price */
+
+.book-price {
+    display: inline-block;
+
+    padding: 4px 8px;
+
+    background: #f1f1f1;
+
+    border-radius: 4px;
+
+    font-size: 9px;
+}
+
+
+/* Delete button */
+
+.delete-btn {
+    position: absolute;
+
+    top: 14px;
+    right: 12px;
+
+    border: none;
+
+    background: transparent;
+
+    color: #ef4444;
+
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    color: #b91c1c;
+}
+
+
+/* ================= ADD BOOK SECTION ================= */
+
+.add-section {
+    display: flex;
+
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.hidden {
+    display: none;
+}
+
+
+/* Form box */
+
+.form-container {
+    width: 100%;
+    max-width: 500px;
+
+    border: 1px solid #e5e5e5;
+
+    border-radius: 9px;
+
+    padding: 18px;
+}
+
+.form-container h2 {
+    font-size: 13px;
+
+    margin-bottom: 7px;
+}
+
+.form-container p {
+    font-size: 10px;
+
+    color: #777;
+
+    margin-bottom: 20px;
+}
+
+
+/* ================= FORM ================= */
+
+form {
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+form label {
+    font-size: 10px;
+
+    font-weight: 500;
+
+    margin-bottom: 6px;
+}
+
+
+form input {
+    width: 100%;
+
+    padding: 9px 10px;
+
+    border: none;
+
+    border-radius: 5px;
+
+    background: #f1f1f3;
+
+    font-size: 10px;
+
+    margin-bottom: 15px;
+
+    outline: none;
+}
+
+form input:focus {
+    box-shadow: 0 0 0 1px #aaa;
+}
+
+
+/* Add Button */
+
+.add-button {
+    width: 100%;
+
+    border: none;
+
+    border-radius: 5px;
+
+    background: #03030b;
+
+    color: white;
+
+    padding: 9px;
+
+    font-size: 10px;
+
+    cursor: pointer;
+
+    margin-top: 2px;
+}
+
+.add-button:hover {
+    background: #222;
+}
+
+
+/* ================= NO BOOKS ================= */
+
+.no-books {
+    grid-column: 1 / -1;
+
+    text-align: center;
+
+    padding: 40px;
+
+    color: #777;
+
+    font-size: 11px;
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 700px) {
+
+    .container {
+        width: 95%;
+    }
+
+    .book-container {
+        grid-template-columns: 1fr;
+    }
+
+    .filters {
+        flex-wrap: wrap;
+    }
+
+}

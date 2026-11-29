@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BookVault | Dashboard</title>
+
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <a href="index.html" class="brand">
+                <span class="logo">B</span>
+
+                <span>
+                    <b>BookVault</b>
+                    <small>Smart Inventory</small>
+                </span>
+            </a>
+
+            <nav>
+
+                <a href="index.html" class="nav-link active">
+                    ▦
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="catalog.html" class="nav-link">
+                    ▤
+                    <span>Book Catalog</span>
+                </a>
+
+                <a href="add-book.html" class="nav-link">
+                    ＋
+                    <span>Add / Manage</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <button class="nav-link button-link" id="themeBtn">
+                    ☾
+                    <span>Dark mode</span>
+                </button>
+
+                <button class="nav-link button-link" id="exportBtn">
+                    ⇩
+                    <span>Export library</span>
+                </button>
+
+                <small>BookVault v2.0</small>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <!-- HEADER -->
+
+            <header class="topbar">
+
+                <button class="menu-btn" id="menuBtn">
+                    ☰
+                </button>
+
+                <div>
+
+                    <h1>Dashboard</h1>
+
+                    <p>Your library at a glance</p>
+
+                </div>
+
+                <div class="top-actions">
+
+                    <a href="add-book.html" class="quick-add">
+                        ＋ Add Book
+                    </a>
+
+                    <span class="avatar">
+                        BV
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- HERO -->
+
+            <section class="hero">
+
+                <div>
+
+                    <span class="eyebrow">
+                        BOOKVAULT INSIGHTS
+                    </span>
+
+                    <h2>
+                        Organize your collection.
+                        <br>
+                        <em>Discover what's inside.</em>
+                    </h2>
+
+                    <p>
+                        Monitor inventory, track value, spot low-stock books
+                        and keep your favorites close.
+                    </p>
+
+                    <a href="catalog.html" class="hero-btn">
+                        Explore Catalog →
+                    </a>
+
+                </div>
+
+
+                <div class="hero-art">
+
+                    <div class="floating-book b1">
+                        READ
+                    </div>
+
+                    <div class="floating-book b2">
+                        MORE
+                    </div>
+
+                    <div class="floating-book b3">
+                        BOOKS
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+
+            <section class="stats">
+
+                <article class="stat">
+
+                    <span class="stat-icon">
+                        📚
+                    </span>
+
+                    <div>
+
+                        <small>Total titles</small>
+
+                        <strong id="totalBooks">
+                            0
+                        </strong>
+
+                        <span id="totalStock" class="hint">
+                            0 copies
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <article class="stat">
+
+                    <span class="stat-icon">
+                        💵
+                    </span>
+
+                    <div>
+
+                        <small>Inventory value</small>
+
+                        <strong id="inventoryValue">
+                            $0.00
+                        </strong>
+
+                        <span class="hint">
+                            All listed prices
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <article class="stat">
+
+                    <span class="stat-icon">
+                        ♥
+                    </span>
+
+                    <div>
+
+                        <small>Favorites</small>
+
+                        <strong id="favoriteBooks">
+                            0
+                        </strong>
+
+                        <span class="hint">
+                            Saved for later
+                        </span>
+
+                    </div>
+
+                </article>
+
+
+                <article class="stat alert-stat">
+
+                    <span class="stat-icon">
+                        !
+                    </span>
+
+                    <div>
+
+                        <small>Needs attention</small>
+
+                        <strong id="attentionBooks">
+                            0
+                        </strong>
+
+                        <span class="hint">
+                            Low / out of stock
+                        </span>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- RECENT + CATEGORY -->
+
+            <section class="two-col">
+
+                <article class="panel">
+
+                    <div class="panel-title">
+
+                        <div>
+
+                            <h3>
+                                Recently added
+                            </h3>
+
+                            <p>
+                                Latest titles in your inventory
+                            </p>
+
+                        </div>
+
+                        <a href="catalog.html">
+                            View all →
+                        </a>
+
+                    </div>
+
+                    <div id="recentList"></div>
+
+                </article>
+
+
+                <article class="panel">
+
+                    <div class="panel-title">
+
+                        <div>
+
+                            <h3>
+                                Collection by category
+                            </h3>
+
+                            <p>
+                                Where your books are concentrated
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div id="categoryChart"></div>
+
+                </article>
+
+            </section>
+
+
+            <!-- ALERTS + ACTIONS -->
+
+            <section class="two-col lower">
+
+                <article class="panel">
+
+                    <div class="panel-title">
+
+                        <div>
+
+                            <h3>
+                                Stock alerts
+                            </h3>
+
+                            <p>
+                                Books that may need restocking
+                            </p>
+
+                        </div>
+
+                        <a href="catalog.html?stock=low">
+                            Manage →
+                        </a>
+
+                    </div>
+
+                    <div id="stockAlerts"></div>
+
+                </article>
+
+
+                <article class="panel">
+
+                    <div class="panel-title">
+
+                        <div>
+
+                            <h3>
+                                Quick actions
+                            </h3>
+
+                            <p>
+                                Common inventory tasks
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="quick-grid">
+
+                        <a href="add-book.html" class="action-card">
+
+                            ＋
+
+                            <b>
+                                Add a book
+                            </b>
+
+                            <span>
+                                Create a new inventory record
+                            </span>
+
+                        </a>
+
+
+                        <a href="catalog.html" class="action-card">
+
+                            ⌕
+
+                            <b>
+                                Search library
+                            </b>
+
+                            <span>
+                                Find any title instantly
+                            </span>
+
+                        </a>
+
+
+                        <button class="action-card" id="importBtn">
+
+                            ⇧
+
+                            <b>
+                                Import JSON
+                            </b>
+
+                            <span>
+                                Restore a saved library
+                            </span>
+
+                        </button>
+
+
+                        <button class="action-card" id="printBtn">
+
+                            ⎙
+
+                            <b>
+                                Print report
+                            </b>
+
+                            <span>
+                                Print this dashboard
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <input
+        type="file"
+        id="importFile"
+        accept=".json"
+        hidden
+    >
+
+
+    <div id="toast"></div>
+
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+
+</body>
+
+</html>
