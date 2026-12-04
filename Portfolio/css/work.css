@@ -347,13 +347,13 @@
 }
 
 
-.games-visual {
+.medchain-visual {
 
     background:
 
         radial-gradient(
             circle,
-            rgba(34, 197, 94, 0.2),
+            rgba(20, 184, 166, 0.25),
             transparent 65%
         );
 
